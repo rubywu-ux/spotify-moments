@@ -9,3 +9,5 @@ tools/voice/*.onnx
 tools/voice/*.bin
 tools/voice/out
 tools/voice/auditions
+.vercel
+.env*
