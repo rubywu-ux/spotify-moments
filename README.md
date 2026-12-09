@@ -1,0 +1,77 @@
+# Moments — a Spotify concept prototype
+
+**A playlist that remembers where you were.** An interactive, high-fidelity prototype for iPhone and CarPlay, built for DES 481 from the *Mid-Fidelity → (12/08)* sections of the Figma file (`prototype (12/08)` B01–B14 and `Moments in CarPlay (12/08)` C1–C10, P1–P2).
+
+Both devices share one state: like a song in the car and it appears on the phone immediately.
+
+## Setup (first time)
+
+1. Install **Node.js 18 or newer** from [nodejs.org](https://nodejs.org) (the LTS button). Check with `node -v` in a terminal.
+2. Get the project folder (clone the repo or copy the folder), then in a terminal:
+
+```bash
+cd spotify-moments
+npm install
+npm run dev
+```
+
+3. Open the printed URL (usually `http://localhost:5173`) in **Chrome** — it has the best speech-recognition and audio support. The terminal also prints a `Network:` URL you can open on your phone if it's on the same Wi-Fi (portrait = phone app, landscape = CarPlay).
+
+`npm run build` makes a static site in `dist/` you can deploy anywhere (Netlify/Vercel drag-and-drop works).
+
+> Tip: the first screen has toggles for **Guide** (coach marks that mirror the Figma "Tap: …" annotations) and **Car voice** (spoken feedback). Turn the Guide on for a first walkthrough — it points at what to tap next. Sound on!
+
+## The demo in 3 beats
+
+| | Phone | CarPlay |
+|---|---|---|
+| **Say it** | Create (+) → Moment → type, hold to talk, or use the Suggested moment (drafted from phone signals — tap "Based on…" to adjust). Spotify underlines what it understood. Add a song reference and a photo | Start a moment by voice. Hum a song (live mic waveform → "Sounds like Motion Sickness"). Stop early to see the road-noise edge case |
+| **Hear it** | Music is the confirmation. Tap the underlined "moody" to tune it; the queue refreshes in place, with Undo. Use the "Not quite?" chips to steer | Summary card → Play. Like, Shift mood, Up next — all with spoken feedback |
+| **Keep it** | Liked Songs keeps each song's origin (moments ✦ / friends / elsewhere). Tap ✦ for the memory card; add a note; Replay the moment | Maps → Arrive home → moment saved → the phone lock screen nudges you to add a cover photo |
+
+## What's real
+
+- **Music** — real tracks (35 MP3s in `public/audio/`), matched to each moment by measured tempo, loudness, brightness and vocal presence. *Darker / Lighter / Fewer words / More like the voice* swap in audibly different queues. Playback runs through Web Audio (per-track loudness trim, ducking under the voice, live analyser driving the visuals).
+- **Voice** — the car's spoken lines are pre-rendered with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), a local neural TTS (clips in `public/audio/voice/`). Unscripted lines fall back to the browser's built-in voice.
+- **Speech & mic** — real speech recognition and mic metering where the browser allows it, with a scripted fallback so the demo always works (e.g. over screen-share).
+
+## Making edits
+
+| You want to change… | Where |
+|---|---|
+| Titles, sentences, queues, which song plays when | `src/data.ts` — the whole content model lives here (tracks, moments, queues with "why" lines, idea starters, signals) |
+| The music itself | Drop MP3s in `public/audio/`, add a track entry in `src/data.ts` (the `t(...)` helper — id, title, artist, duration, bpm, brightness…), then reference its id in a queue |
+| What the AI voice says | Three places must match: the strings in `src/carplay/CarPlay.tsx`, the same strings in `src/audio/voiceLines.ts`, and the clips — regenerate those with `tools/voice/` (README inside has copy-paste setup; runs fully local, and `--blend`/`--speed` tone the voice) |
+| Screens & layout | `src/phone/` (one file per screen) and `src/carplay/CarPlay.tsx`; all styling is plain CSS in `src/styles.css` |
+| The suggested-moment signals | `SIGNAL_GROUPS` in `src/data.ts` + `src/phone/Suggest.tsx` |
+| Coach-mark text | `src/Guide.tsx` |
+
+After an edit, the browser hot-reloads automatically. Run `npx tsc -b` to check for type errors before sharing.
+
+## Structure
+
+```
+src/
+  data.ts            content model (tracks, moments, queues, copy)
+  state/store.ts     shared state for phone and car (zustand)
+  audio/engine.ts    playback, earcons, voice clips + TTS fallback
+  audio/voiceLines.ts the scripted voice lines (must match the clips)
+  audio/mic.ts       mic metering, speech recognition, scripted fallback
+  phone/             Home, Compose (Say it), Suggest, MomentPage (Hear it),
+                     Liked (Keep it), NowPlaying, Library, AfterPark
+  carplay/CarPlay.tsx C1–C10 + Maps
+  Guide.tsx          coach marks
+  App.tsx            presentation shell (Phone / Phone + CarPlay / CarPlay)
+public/
+  audio/             the real music          audio/voice/  the AI voice clips
+  img/               photos from the Figma file
+tools/
+  voice/             regenerate the voice locally (Kokoro) — see its README
+```
+
+## If something's off
+
+- **No sound** — click anywhere once (browsers block audio before a user gesture), and check the tab isn't muted.
+- **Mic/voice features greyed out** — use Chrome over `localhost` or HTTPS; allow the mic prompt.
+- **Port already in use** — `npm run dev -- --port 5317`.
+- **A clean slate** — refresh the page; the prototype resets (nothing is stored).

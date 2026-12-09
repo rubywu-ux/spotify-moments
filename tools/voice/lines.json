@@ -1,0 +1,21 @@
+{
+  "comment": "Every scripted line the Moments voice speaks. Keys become the MP3 filenames in public/audio/voice/. Text must match the strings in src/carplay/CarPlay.tsx exactly (the app matches clips by normalized text).",
+  "voice_blend": { "af_heart": 0.65, "af_bella": 0.35 },
+  "speed": 0.88,
+  "lines": {
+    "tune-last": "Okay — more like last time. Soft and hazy.",
+    "tune-darker": "Got it. Taking it somewhere darker.",
+    "tune-lighter": "Sure — lifting it up a little.",
+    "tune-fewer": "Okay, easing off the vocals.",
+    "tune-voice": "Nice. Leaning into that voice.",
+    "tune-longer": "You got it — keeping this one going.",
+    "match": "Ooh — that sounds like Motion Sickness, by Phoebe Bridgers.",
+    "missed": "Hmm, I missed that — the road got a little loud. Wanna try again?",
+    "ready": "Alright — Rainy night drive is ready whenever you are.",
+    "arrived": "And… you’re here. I saved Rainy night drive for you.",
+    "summary": "So — Rainy night drive. You’re driving home, moody, soft & hazy, like last time. Kind of like Motion Sickness. It’ll run about thirty-eight minutes, right up until you arrive.",
+    "summary-plain": "So — Rainy night drive. You’re driving home, moody, soft & hazy, like last time. It’ll run about thirty-eight minutes, right up until you arrive.",
+    "summary-darker": "So — Rainy night drive. You’re driving home, moody, low, heavy, slower. Kind of like Motion Sickness. It’ll run about thirty-eight minutes, right up until you arrive.",
+    "summary-darker-plain": "So — Rainy night drive. You’re driving home, moody, low, heavy, slower. It’ll run about thirty-eight minutes, right up until you arrive."
+  }
+}

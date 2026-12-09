@@ -1,0 +1,11 @@
+node_modules
+dist
+.DS_Store
+*.local
+*.tsbuildinfo
+.context/
+tools/voice/venv
+tools/voice/*.onnx
+tools/voice/*.bin
+tools/voice/out
+tools/voice/auditions
