@@ -83,6 +83,9 @@ export interface QueueItem { id: string; why: string }
 
 export const RAINY_QUEUES: Record<Exclude<TuneKey, 'longer'>, QueueItem[]> = {
   last: [
+    { id: 'moonlight', why: 'soft acoustic · few words' },
+    { id: 'kissoflife', why: 'smooth · low sax glow' },
+    { id: 'jazznoir', why: 'jazz noir · streetlights in the rain' },
     { id: 'headache', why: 'slow burn · rain on the windshield' },
     { id: 'dreamofme', why: 'hazy dream pop · barely above a whisper' },
     { id: 'motion', why: 'the song you liked on a rainy drive' },
@@ -90,11 +93,8 @@ export const RAINY_QUEUES: Record<Exclude<TuneKey, 'longer'>, QueueItem[]> = {
     { id: 'dimensions', why: 'no words · deep water slow' },
     { id: 'emptycanvas', why: 'end-credits pace · 60 bpm' },
     { id: 'shadow', why: 'hazy guitar · like Motion Sickness' },
-    { id: 'moonlight', why: 'soft acoustic · few words' },
-    { id: 'jazznoir', why: 'jazz noir · streetlights in the rain' },
     { id: 'sienna', why: 'warm haze · slow build' },
     { id: 'interference', why: 'cinematic noir · slow pull' },
-    { id: 'kissoflife', why: 'smooth · low sax glow' },
   ],
   darker: [
     { id: 'careisheavy', why: 'heavy heart · slow strum' },

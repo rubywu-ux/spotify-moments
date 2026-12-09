@@ -26,12 +26,12 @@ npm run dev
 | | Phone | CarPlay |
 |---|---|---|
 | **Say it** | Create (+) → Moment → type, hold to talk, or use the Suggested moment (drafted from phone signals — tap "Based on…" to adjust). Spotify underlines what it understood. Add a song reference and a photo | Start a moment by voice. Hum a song (live mic waveform → "Sounds like Motion Sickness"). Stop early to see the road-noise edge case |
-| **Hear it** | Music is the confirmation. Tap the underlined "moody" to tune it; the queue refreshes in place, with Undo. Use the "Not quite?" chips to steer | Summary card → Play. Like, Shift mood, Up next — all with spoken feedback |
+| **Hear it** | Music is the confirmation. Tap the underlined "moody" to tune it; the queue refreshes in place, with Undo. Use the "Not quite?" chips to steer | Summary card → Play, or tap the big mic and say "read it to me", "make it darker", or describe the music ("something calm and jazzy") — the words appear live and the assistant answers. Like, Shift mood, Up next |
 | **Keep it** | Liked Songs keeps each song's origin (moments ✦ / friends / elsewhere). Tap ✦ for the memory card; add a note; Replay the moment | Maps → Arrive home → moment saved → the phone lock screen nudges you to add a cover photo |
 
 ## What's real
 
-- **Music** — real tracks (35 MP3s in `public/audio/`), matched to each moment by measured tempo, loudness, brightness and vocal presence. *Darker / Lighter / Fewer words / More like the voice* swap in audibly different queues. Playback runs through Web Audio (per-track loudness trim, ducking under the voice, live analyser driving the visuals).
+- **Music** — real royalty-free tracks (39 MP3s in `public/audio/`), matched to each playlist by measured tempo, loudness, brightness and vocal presence. *Darker / Lighter / Fewer words / More like the voice* swap in audibly different queues, and free-form descriptions ("something calm and jazzy, no words") match tracks the same way. Playback runs through Web Audio (per-track loudness trim, ducking under the voice, live analyser driving the visuals). The three name-dropped reference songs (Motion Sickness, Apocalypse, Kiss Of Life) are composed live by the generative engine from their sonic profiles — no copyrighted recordings ship with the repo.
 - **Voice** — the car's spoken lines are pre-rendered with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), a local neural TTS (clips in `public/audio/voice/`). Unscripted lines fall back to the browser's built-in voice.
 - **Speech & mic** — real speech recognition and mic metering where the browser allows it, with a scripted fallback so the demo always works (e.g. over screen-share).
 
