@@ -40,9 +40,6 @@ export function Home() {
           <div className="rightnow-img">
             <img src="img/rain.jpg" alt="" />
             <RainGlass intensity={0.8} />
-            <div className="rightnow-tag">
-              <Icon name="sparkle" size={12} color="#1ED760" /> Guessed from the time and weather
-            </div>
             <Press className="play-fab" onClick={(e) => { e.stopPropagation(); startRightNow() }} hint="rightnow-play" title="Play Rainy night drive">
               {rainyPlaying ? <EqBars size={18} color="#000" /> : <Icon name="play" size={24} color="#000" />}
             </Press>
