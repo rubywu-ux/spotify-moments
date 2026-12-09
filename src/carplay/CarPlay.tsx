@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useStore, currentTrack, understoodIn, fmtClock, storyNow, type CarRoute } from '../state/store'
-import { TRACKS, VOICE_SENTENCE, MADE_FOR_YOU, fmt, type TuneKey } from '../data'
+import { TRACKS, VOICE_SENTENCE, MADE_FOR_YOU, fmt, longerTitle, type TuneKey } from '../data'
 import { Art, EqBars, Press, ToastHost, Understood, useFrame, usePosition, useStoryClock, artBg, spring } from '../ui/common'
 import { Icon } from '../ui/Icon'
 import { MicMeter, listen, hasSpeech, typeOut } from '../audio/mic'
@@ -485,7 +485,6 @@ function Ready() {
   const cd = useStore((s) => s.carDraft)
   const playMoment = useStore((s) => s.playMoment)
   const replace = useStore((s) => s.carReplace)
-  const tune = useStore((s) => s.tune)
   const said = useRef(false)
   const song = cd.song ? TRACKS[cd.song].title : undefined
   const matchList = Object.entries(cd.match).filter(([, v]) => v).map(([k]) => 'the ' + k).join(', ')
@@ -523,11 +522,89 @@ function Ready() {
             <Icon name="play" size={24} color="#000" /> Play
           </Press>
           <Press className="cp-btn wide" onClick={() => replace({ name: 'listen', mode: 'new' })}><Icon name="mic" size={18} /> Change</Press>
-          <div className="cp-say">
-            Say <button onClick={() => carSpeak(summary)}>“read it to me”</button> or <button onClick={() => { tune('rainy', 'darker', 'car') }}>“make it darker”</button>
-          </div>
+          <SayLive summary={summary} />
         </div>
       </div>
+    </div>
+  )
+}
+
+// Live voice line on the Ready screen: the mic (or tapping a phrase) shows the
+// words as they're heard, then the assistant answers in context.
+function SayLive({ summary }: { summary: string }) {
+  const tune = useStore((s) => s.tune)
+  const [live, setLive] = useState<string | null>(null)
+  const rec = useRef<{ stop(): void } | null>(null)
+  const cancelType = useRef<(() => void) | null>(null)
+  useEffect(() => () => { rec.current?.stop(); cancelType.current?.(); engine.duck(false) }, [])
+
+  const respond = (t: string) => {
+    const s = t.toLowerCase()
+    const done = () => window.setTimeout(() => setLive(null), 1600)
+    if (/read|summar|tell me|what.*(is|’s|'s) (this|it)/.test(s)) {
+      carSpeak(summary)
+      done()
+      return
+    }
+    const key: TuneKey | null =
+      /darker|moodier|heavier|sadder/.test(s) ? 'darker'
+      : /lighter|brighter|happier|sunnier/.test(s) ? 'lighter'
+      : /(no|few).*(word|lyric|vocal)|instrumental/.test(s) ? 'fewer'
+      : /more.*voice|sing/.test(s) ? 'voice'
+      : /longer|keep.*going/.test(s) ? 'longer'
+      : /last time|like last/.test(s) ? 'last'
+      : null
+    if (key) {
+      tune('rainy', key, 'car')
+      carSpeak(TUNE_SPOKEN[key])
+      done()
+      return
+    }
+    carSpeak('Hmm, I missed that — try “read it to me” or “make it darker.”')
+    done()
+  }
+
+  const sayScripted = (phrase: string) => {
+    rec.current?.stop()
+    cancelType.current?.()
+    setLive('')
+    cancelType.current = typeOut(phrase, (t) => {
+      setLive(t)
+      if (t === phrase) window.setTimeout(() => respond(phrase), 400)
+    }, 30)
+  }
+
+  const startListen = () => {
+    if (!hasSpeech()) {
+      sayScripted('make it darker')
+      return
+    }
+    cancelType.current?.()
+    setLive('')
+    engine.duck(true)
+    rec.current = listen({
+      onText: (t) => setLive(t),
+      onEnd: (t) => {
+        engine.duck(false)
+        if (t.trim()) respond(t.trim())
+        else setLive(null)
+      },
+    })
+    window.setTimeout(() => rec.current?.stop(), 6000)
+  }
+
+  return (
+    <div className="cp-say" data-hint="car-say">
+      {live !== null ? (
+        <span className="cp-say-live">“{live}<span className="cp-caret" />”</span>
+      ) : (
+        <>
+          <button className="cp-say-mic" onClick={startListen} aria-label="Say it out loud"><Icon name="mic" size={13} /></button>
+          <span>
+            Say <button onClick={() => sayScripted('read it to me')}>“read it to me”</button> or <button onClick={() => sayScripted('make it darker')}>“make it darker”</button>
+          </span>
+        </>
+      )}
     </div>
   )
 }
@@ -605,7 +682,7 @@ function Shift() {
     { k: 'lighter', t: 'Lighter', s: 'brighter, still calm' },
     { k: 'fewer', t: 'Fewer words', s: 'more instrumental' },
     { k: 'voice', t: `More like ${song}`, s: 'the mood and the voice' },
-    { k: 'longer', t: 'Longer drive', s: 'keep it going 20 min' },
+    { k: 'longer', t: longerTitle(m), s: 'keep it going 20 min' },
   ]
   return (
     <div className="cp-screen">

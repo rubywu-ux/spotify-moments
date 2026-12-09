@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import {
-  TRACKS, RAINY_QUEUES, LONGER_EXTRA, SEED_MOMENTS, SEED_LIKED, RAINY_SENTENCE, UNDERSTOOD_PHRASES, TUNE_LABEL,
-  type Moment, type QueueItem, type TuneKey, type LikedEntry,
+  TRACKS, RAINY_QUEUES, LONGER_EXTRA, SEED_MOMENTS, SEED_LIKED, RAINY_SENTENCE, VOICE_SENTENCE, UNDERSTOOD_PHRASES, TUNE_LABEL, longerTitle, queueFromDescription,
+  type Moment, type QueueItem, type TuneKey, type LikedEntry, type Track,
 } from '../data'
 import { engine } from '../audio/engine'
 
@@ -97,6 +97,13 @@ function queueFor(text: string, tune: TuneKey): QueueItem[] {
   if (s.includes('study') || s.includes('focus') || s.includes('lo-fi')) return SEED_MOMENTS[0].queue
   if (s.includes('sleep')) return RAINY_QUEUES.fewer
   if (s.includes('happy') || s.includes('sunny')) return RAINY_QUEUES.lighter
+  // The scripted demo sentences keep their hand-curated queue; anything else the
+  // user says is matched against the library by how it sounds.
+  const scripted = text.trim() === RAINY_SENTENCE || text.trim() === VOICE_SENTENCE || !text.trim()
+  if (!scripted) {
+    const d = queueFromDescription(text)
+    if (d) return d.queue
+  }
   return tune === 'longer' ? [...RAINY_QUEUES.last, ...LONGER_EXTRA] : RAINY_QUEUES[tune]
 }
 
@@ -285,7 +292,7 @@ export const useStore = create<State>((set, get) => ({
       song: cd.song,
       createdBy: 'voice',
       context: { time: fmtClock(storyNow()), weather: 'Raining', where: 'Driving home' },
-      queue: RAINY_QUEUES.last,
+      queue: queueFor(text, 'last'),
       understood: understoodIn(text),
     })
     set((s) => ({
@@ -301,7 +308,20 @@ export const useStore = create<State>((set, get) => ({
     if (!m) return
     const base = m.id === 'rainy' || m.queue === RAINY_QUEUES[m.tune as Exclude<TuneKey, 'longer'>]
     let queue: QueueItem[]
-    if (key === 'longer') queue = [...m.queue, ...LONGER_EXTRA.filter((x) => !m.queue.some((q) => q.id === x.id))]
+    if (key === 'longer') {
+      // Extend with the 4 unused tracks that sound closest to this queue's vibe,
+      // so "Keep it going" on a soft study mix stays soft.
+      const have = new Set(m.queue.map((q) => q.id))
+      const cur = m.queue.map((q) => TRACKS[q.id]).filter(Boolean)
+      const avg = (f: (t: Track) => number) => cur.reduce((a, t) => a + f(t), 0) / Math.max(1, cur.length)
+      const [b0, k0, v0] = [avg((t) => t.bright), avg((t) => t.beat), avg((t) => t.voice)]
+      const extras = Object.values(TRACKS)
+        .filter((t) => !have.has(t.id) && t.file)
+        .sort((a, b) => (Math.abs(a.bright - b0) + 0.6 * Math.abs(a.beat - k0) + 0.4 * Math.abs(a.voice - v0)) - (Math.abs(b.bright - b0) + 0.6 * Math.abs(b.beat - k0) + 0.4 * Math.abs(b.voice - v0)))
+        .slice(0, 4)
+        .map((t) => ({ id: t.id, why: 'keeping it going · 20 min' }))
+      queue = [...m.queue, ...extras]
+    }
     else if (base) queue = RAINY_QUEUES[key]
     else {
       // other moments: re-rank their own songs by how they sound
@@ -332,7 +352,7 @@ export const useStore = create<State>((set, get) => ({
     engine.earcon('tune')
     const lbl = TUNE_LABEL[key]
     get().toast(surface, {
-      title: lbl.title,
+      title: key === 'longer' ? longerTitle(nm) : lbl.title,
       sub: key === 'longer' ? '+4 songs · keeps going 20 min' : `“moody” · ${lbl.sub}`,
       action: { label: 'Undo', kind: 'undo-tune' },
       icon: 'check',

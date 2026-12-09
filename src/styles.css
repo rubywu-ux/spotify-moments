@@ -560,8 +560,12 @@ h1, h2, h3, p { margin: 0; }
 .cp-photo-later { display: flex; gap: 8px; align-items: center; color: var(--t3); font-size: 14px; margin-top: 14px; }
 .cp-ready-r { display: flex; flex-direction: column; gap: 12px; padding-top: 6px; }
 .cp-play-xl { height: 64px; border-radius: 16px; background: var(--green); color: #000; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
-.cp-say { font-size: 13px; color: var(--t3); text-align: center; line-height: 1.4; }
+.cp-say { font-size: 13px; color: var(--t3); text-align: center; line-height: 1.4; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 30px; }
 .cp-say button { color: #ddd; text-decoration: underline; text-underline-offset: 3px; }
+.cp-say-mic { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; flex: none; border-radius: 50%; background: rgba(255,255,255,0.12); text-decoration: none !important; }
+.cp-say-live { color: #fff; font-size: 14px; font-weight: 500; }
+.cp-caret { display: inline-block; width: 2px; height: 14px; margin: 0 1px -2px 2px; background: var(--green); animation: cp-caret-blink 0.9s steps(1) infinite; }
+@keyframes cp-caret-blink { 50% { opacity: 0; } }
 .cp-np { flex: 1; display: grid; grid-template-columns: 176px 1fr; gap: 26px; padding: 4px 28px 0 26px; align-items: start; }
 .cp-np-art { transition: transform .1s linear; }
 .cp-np-r { display: flex; flex-direction: column; padding-top: 2px; }

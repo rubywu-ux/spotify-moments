@@ -156,6 +156,52 @@ export const LONGER_EXTRA: QueueItem[] = [
   { id: 'purity', why: 'keeping it going · 20 min' },
 ]
 
+// ---------- free-form description → tracks from the library ----------
+// "something calm, no words" → a queue of the catalog tracks that measure closest.
+const DESC_RULES: { re: RegExp; t: Partial<Pick<Track, 'bright' | 'beat' | 'voice' | 'bpm'>>; why: string }[] = [
+  { re: /moody|dark|sad|melanchol|night|noir|heavy|rain/, t: { bright: 0.15 }, why: 'moody' },
+  { re: /calm|chill|soft|relax|mellow|sleep|slow|quiet|cozy|lo-?fi|study|focus/, t: { beat: 0.3, bpm: 72 }, why: 'calm' },
+  { re: /hype|upbeat|party|energ|dance|fun|fast|workout|loud/, t: { beat: 0.85, bright: 0.8, bpm: 115 }, why: 'hype' },
+  { re: /happy|sunny|warm|bright|hopeful|light/, t: { bright: 0.65 }, why: 'bright' },
+  { re: /(no|few(er)?)\s+(words|lyrics|vocals)|instrumental|wordless/, t: { voice: 0.03 }, why: 'few words' },
+  { re: /\b(vocals|singing|singer|voice)\b/, t: { voice: 0.8 }, why: 'a voice up front' },
+  { re: /jazz|lounge|smooth/, t: { bright: 0.3, bpm: 62, voice: 0.08 }, why: 'jazzy' },
+  { re: /dream|hazy|haze|airy|float|shoegaze/, t: { bright: 0.22, beat: 0.38 }, why: 'hazy' },
+]
+
+export function queueFromDescription(text: string, n = 8): { queue: QueueItem[]; matched: string[] } | null {
+  const s = text.toLowerCase()
+  const hits = DESC_RULES.filter((r) => r.re.test(s))
+  if (!hits.length) return null
+  const target: Partial<Record<'bright' | 'beat' | 'voice' | 'bpm', number>> = {}
+  for (const h of hits)
+    for (const [k, v] of Object.entries(h.t) as ['bright' | 'beat' | 'voice' | 'bpm', number][])
+      target[k] = target[k] === undefined ? v : (target[k]! + v) / 2
+  const dist = (t: Track) =>
+    (target.bright !== undefined ? Math.abs(t.bright - target.bright) * 1.2 : 0) +
+    (target.beat !== undefined ? Math.abs(t.beat - target.beat) : 0) +
+    (target.voice !== undefined ? Math.abs(t.voice - target.voice) : 0) +
+    (target.bpm !== undefined ? Math.abs(t.bpm - target.bpm) / 120 : 0)
+  const matched = hits.map((h) => h.why)
+  const queue = Object.values(TRACKS)
+    .filter((t) => t.file)
+    .sort((a, b) => dist(a) - dist(b))
+    .slice(0, n)
+    .map((t) => ({ id: t.id, why: matched.join(' · ') }))
+  return { queue, matched }
+}
+
+// "Keep it going" confirms with the moment's own activity, not a generic label.
+export const longerTitle = (m?: { title?: string; short?: string; sentence?: string }) => {
+  const s = `${m?.short ?? ''} ${m?.sentence ?? ''} ${m?.title ?? ''}`.toLowerCase()
+  if (/stud|library|lock in|focus/.test(s)) return 'Longer study'
+  if (/clean/.test(s)) return 'Still cleaning'
+  if (/cook/.test(s)) return 'Still cooking'
+  if (/drink|hang out|party/.test(s)) return 'Keep the night going'
+  if (/driv/.test(s)) return 'Longer drive'
+  return 'Keep it going'
+}
+
 export const TUNE_LABEL: Record<TuneKey, { title: string; sub: string }> = {
   last: { title: 'Like last time', sub: 'soft, hazy, few words' },
   darker: { title: 'Darker tonight', sub: 'low, heavy, slower' },
@@ -188,7 +234,7 @@ export const SEED_MOMENTS: Moment[] = [
     context: { time: '3:10 pm', weather: 'Cloudy', where: 'Library' }, tune: 'last', saved: true, createdBy: 'seed', date: 'Sep 20',
     queue: [
       { id: 'purity', why: 'smooth neo-soul · head down' },
-      { id: 'seatac', why: 'you liked it here · Sep 20' },
+      { id: 'jazznoir', why: 'you liked it here · Sep 20' },
       { id: 'dimensions', why: 'no words · deep focus' },
       { id: 'moonlight', why: 'quiet guitar' },
       { id: 'trainstop', why: 'a soft backdrop' },
@@ -313,7 +359,7 @@ export const SEED_LIKED: LikedEntry[] = [
   },
   { trackId: 'lost', source: 'elsewhere', label: 'Saved from a TikTok · Sep 28' },
   {
-    trackId: 'seatac', source: 'moment', momentId: 'lockin', momentTitle: 'Lock in Buddies', label: 'Lock in Buddies · Sep 20',
+    trackId: 'jazznoir', source: 'moment', momentId: 'lockin', momentTitle: 'Lock in Buddies', label: 'Lock in Buddies · Sep 20',
     quote: 'Soft, lo-fi, nothing that pulls focus.', time: '3:42 pm', weather: 'Cloudy', where: 'Library', tags: ['soft', 'focus'], photo: 'img/notebook.jpg',
   },
   {
@@ -327,7 +373,7 @@ export const LIKE_SUGGESTIONS = [
   { id: 'apocalypse', context: 'saved from a friend · Sep 3' },
   { id: 'dimensions', context: 'from your moment Lock in Buddies' },
   { id: 'lost', context: 'saved from a TikTok · Sep 28' },
-  { id: 'seatac', context: 'from your moment Lock in Buddies' },
+  { id: 'jazznoir', context: 'from your moment Lock in Buddies' },
   { id: 'sunmachine', context: 'from your moment Sunday Reset' },
   { id: 'wearenotalone', context: 'sent by Echo · Nov 2' },
 ]
