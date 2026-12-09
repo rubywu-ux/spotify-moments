@@ -15,5 +15,9 @@ export const VOICE_LINES: Record<string, string> = {
   summary: 'So — Rainy night drive. You’re driving home, moody, soft & hazy, like last time. Kind of like Motion Sickness. It’ll run about thirty-eight minutes, right up until you arrive.',
   'summary-plain': 'So — Rainy night drive. You’re driving home, moody, soft & hazy, like last time. It’ll run about thirty-eight minutes, right up until you arrive.',
   'summary-darker': 'So — Rainy night drive. You’re driving home, moody, low, heavy, slower. Kind of like Motion Sickness. It’ll run about thirty-eight minutes, right up until you arrive.',
+  reshape: 'Okay — I’ll shape it around that.',
+  miss: 'Hmm, I missed that — tell me what you want to hear.',
+  'ready-generic': 'Alright — it’s ready whenever you are.',
+  'arrived-generic': 'And… you’re here. Your moment is saved.',
   'summary-darker-plain': 'So — Rainy night drive. You’re driving home, moody, low, heavy, slower. It’ll run about thirty-eight minutes, right up until you arrive.',
 }

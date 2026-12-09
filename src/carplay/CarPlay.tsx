@@ -500,7 +500,7 @@ function Ready() {
   useEffect(() => {
     if (said.current) return
     said.current = true
-    carSpeak(`Alright — ${m?.title ?? 'Rainy night drive'} is ready whenever you are.`)
+    carSpeak((m?.title ?? 'Rainy night drive') === 'Rainy night drive' ? 'Alright — Rainy night drive is ready whenever you are.' : 'Alright — it’s ready whenever you are.')
   }, [])
   return (
     <div className="cp-screen">
@@ -565,11 +565,11 @@ function SayLive({ summary }: { summary: string }) {
     if (d) {
       useStore.setState((st) => ({ carDraft: { ...st.carDraft, transcript: t } }))
       useStore.getState().createFromVoice()
-      carSpeak(`Okay — ${d.matched.join(', ')}. I reshaped the queue around that.`)
+      carSpeak('Okay — I’ll shape it around that.')
       done()
       return
     }
-    carSpeak('Hmm, I missed that — try “make it darker”, or just tell me what you want to hear.')
+    carSpeak('Hmm, I missed that — tell me what you want to hear.')
     done()
   }
 
@@ -587,7 +587,7 @@ function SayLive({ summary }: { summary: string }) {
   const startListen = () => {
     if (!hasSpeech()) {
       // No speech recognition: demo a different utterance each tap.
-      const demos = ['make it darker', 'something calm, fewer words', 'read it to me']
+      const demos = ['make it darker', 'something calm and jazzy', 'read it to me']
       sayScripted(demos[scripted.current++ % demos.length])
       return
     }
@@ -818,7 +818,7 @@ function Arrived() {
   const set = useStore((s) => s.set)
   const n = drive.likedOnDrive.length
   useEffect(() => {
-    carSpeak(`And… you’re here. I saved ${m?.title ?? 'your moment'} for you.`)
+    carSpeak((m?.title ?? '') === 'Rainy night drive' ? 'And… you’re here. I saved Rainy night drive for you.' : 'And… you’re here. Your moment is saved.')
   }, [])
   const done = (keep: boolean) => {
     const s = useStore.getState()
