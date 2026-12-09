@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useStore, currentTrack, understoodIn, fmtClock, storyNow, type CarRoute } from '../state/store'
-import { TRACKS, VOICE_SENTENCE, MADE_FOR_YOU, fmt, longerTitle, type TuneKey } from '../data'
+import { TRACKS, VOICE_SENTENCE, MADE_FOR_YOU, fmt, longerTitle, queueFromDescription, type TuneKey } from '../data'
 import { Art, EqBars, Press, ToastHost, Understood, useFrame, usePosition, useStoryClock, artBg, spring } from '../ui/common'
 import { Icon } from '../ui/Icon'
 import { MicMeter, listen, hasSpeech, typeOut } from '../audio/mic'
@@ -521,7 +521,6 @@ function Ready() {
           <Press className="cp-play-xl" onClick={() => { stopSpeaking(); playMoment('rainy'); replace({ name: 'playing' }) }} hint="car-play">
             <Icon name="play" size={24} color="#000" /> Play
           </Press>
-          <Press className="cp-btn wide" onClick={() => replace({ name: 'listen', mode: 'new' })}><Icon name="mic" size={18} /> Change</Press>
           <SayLive summary={summary} />
         </div>
       </div>
@@ -534,6 +533,7 @@ function Ready() {
 function SayLive({ summary }: { summary: string }) {
   const tune = useStore((s) => s.tune)
   const [live, setLive] = useState<string | null>(null)
+  const [listening, setListening] = useState(false)
   const rec = useRef<{ stop(): void } | null>(null)
   const cancelType = useRef<(() => void) | null>(null)
   useEffect(() => () => { rec.current?.stop(); cancelType.current?.(); engine.duck(false) }, [])
@@ -560,7 +560,16 @@ function SayLive({ summary }: { summary: string }) {
       done()
       return
     }
-    carSpeak('Hmm, I missed that — try “read it to me” or “make it darker.”')
+    // Not a command — maybe they described the music they want.
+    const d = queueFromDescription(t)
+    if (d) {
+      useStore.setState((st) => ({ carDraft: { ...st.carDraft, transcript: t } }))
+      useStore.getState().createFromVoice()
+      carSpeak(`Okay — ${d.matched.join(', ')}. I reshaped the queue around that.`)
+      done()
+      return
+    }
+    carSpeak('Hmm, I missed that — try “make it darker”, or just tell me what you want to hear.')
     done()
   }
 
@@ -574,18 +583,23 @@ function SayLive({ summary }: { summary: string }) {
     }, 30)
   }
 
+  const scripted = useRef(0)
   const startListen = () => {
     if (!hasSpeech()) {
-      sayScripted('make it darker')
+      // No speech recognition: demo a different utterance each tap.
+      const demos = ['make it darker', 'something calm, fewer words', 'read it to me']
+      sayScripted(demos[scripted.current++ % demos.length])
       return
     }
     cancelType.current?.()
+    setListening(true)
     setLive('')
     engine.duck(true)
     rec.current = listen({
       onText: (t) => setLive(t),
       onEnd: (t) => {
         engine.duck(false)
+        setListening(false)
         if (t.trim()) respond(t.trim())
         else setLive(null)
       },
@@ -594,18 +608,20 @@ function SayLive({ summary }: { summary: string }) {
   }
 
   return (
-    <div className="cp-say" data-hint="car-say">
-      {live !== null ? (
-        <span className="cp-say-live">“{live}<span className="cp-caret" />”</span>
-      ) : (
-        <>
-          <button className="cp-say-mic" onClick={startListen} aria-label="Say it out loud"><Icon name="mic" size={13} /></button>
+    <>
+      <Press className={'cp-mic-xl' + (listening ? ' live' : '')} onClick={startListen} hint="car-say-mic" title="Say what you want to hear">
+        <Icon name="mic" size={24} color={listening ? '#000' : '#fff'} />
+      </Press>
+      <div className="cp-say" data-hint="car-say">
+        {live !== null ? (
+          <span className="cp-say-live">“{live}<span className="cp-caret" />”</span>
+        ) : (
           <span>
-            Say <button onClick={() => sayScripted('read it to me')}>“read it to me”</button> or <button onClick={() => sayScripted('make it darker')}>“make it darker”</button>
+            Say <button onClick={() => sayScripted('read it to me')}>“read it to me”</button> or <button onClick={() => sayScripted('make it darker')}>“make it darker”</button> — or describe the music
           </span>
-        </>
-      )}
-    </div>
+        )}
+      </div>
+    </>
   )
 }
 

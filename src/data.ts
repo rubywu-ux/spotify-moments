@@ -32,8 +32,8 @@ const t = (
 
 export const TRACKS: Record<string, Track> = Object.fromEntries(
   [
-    t('motion', 'Motion Sickness', 'Phoebe Bridgers', 230, 106, 52, 'major', 0.17, 0.4, 0.6, 0.6, ['#2a1a10', '#d07a3c', '#ffe2c4'], 'audio/phoebe-bridgers-motion-sickness.mp3', 0.78),
-    t('apocalypse', 'Apocalypse', 'Cigarettes After Sex', 290, 94, 52, 'minor', 0.42, 0, 0.3, 0.45, ['#0d0d0d', '#5d5d5d', '#c9c9c9'], 'audio/cigarettes-after-sex-apocalypse.mp3', 0.79),
+    t('motion', 'Motion Sickness', 'Phoebe Bridgers', 230, 106, 52, 'major', 0.17, 0.4, 0.6, 0.6, ['#2a1a10', '#d07a3c', '#ffe2c4']),
+    t('apocalypse', 'Apocalypse', 'Cigarettes After Sex', 290, 94, 52, 'minor', 0.42, 0, 0.3, 0.45, ['#0d0d0d', '#5d5d5d', '#c9c9c9']),
     t('headache', 'Headache', 'Pale Hours', 178, 69, 52, 'minor', 0.06, 0, 0.25, 0.42, ['#0d0d0f', '#4a4a58', '#c9c9d4'], 'audio/joji-x-cigarettes-after-sex-type-beat-headache.mp3', 1.7),
     t('shadow', 'Shadow', 'Gauze', 128, 80, 52, 'minor', 0.28, 0, 0.4, 0.5, ['#101014', '#3f4a6b', '#aab7dd'], 'audio/mk-gee-type-beat-shadow.mp3', 0.93),
     t('comearound', 'Come Around', 'Gauze', 148, 106, 52, 'major', 0.3, 0, 0.5, 0.55, ['#141019', '#5b3f6b', '#cdaade'], 'audio/mk-gee-type-beat-come-around.mp3', 0.78),
@@ -46,7 +46,7 @@ export const TRACKS: Record<string, Track> = Object.fromEntries(
     t('trainstop', 'Train Stop', 'Daisy Court', 185, 115, 52, 'major', 0.33, 0, 0.45, 0.53, ['#1c2415', '#8aa25c', '#eef2d8'], 'audio/clairo-x-charm-type-beat-train-stop.mp3', 0.91),
     t('purity', 'Purity', 'Velvet Era', 266, 61, 52, 'major', 0.3, 0, 0.45, 0.53, ['#1f130a', '#a3763c', '#f1ddb8'], 'audio/sade-x-erykah-badu-x-neo-soul-type-beat-purity.mp3', 0.99),
     t('jazznoir', 'Romantic Poetry', 'Velvet Era', 135, 60, 52, 'minor', 0.31, 0, 0.3, 0.45, ['#120d14', '#6b3a52', '#e0b8cb'], 'audio/nina-simone-x-sade-80s-type-beat-romantic-poetry.mp3', 1.66),
-    t('kissoflife', 'Kiss Of Life', 'Sade', 251, 64, 52, 'minor', 0.37, 0, 0.3, 0.45, ['#1a0d0d', '#8a3a3a', '#f0c4b0'], 'audio/sade-kiss-of-life.mp3', 1.36),
+    t('kissoflife', 'Kiss Of Life', 'Sade', 251, 64, 52, 'minor', 0.37, 0, 0.3, 0.45, ['#1a0d0d', '#8a3a3a', '#f0c4b0']),
     t('careisheavy', 'Care Is Heavy', 'Jeremy Korpas & Rick Barry', 236, 115, 52, 'minor', 0.38, 0.85, 0.2, 0.4, ['#14140f', '#5d5d45', '#d9d4b8'], 'audio/care-is-heavy-jeremy-korpas-rick-barry.mp3', 1.19),
     t('onceinawhile', 'Once In A While I Dream', 'Tama Shutts', 205, 71, 52, 'major', 0.53, 0.8, 0.2, 0.4, ['#0e1a1c', '#3f6e74', '#c6ecef'], 'audio/tama-shutts-once-in-a-while-i-dream.mp3', 1.22),
     t('nightfall', 'Nightfall', 'National Sweetheart', 250, 75, 52, 'major', 0.69, 0.8, 0.6, 0.6, ['#06121e', '#1d4f7a', '#9fd3ff'], 'audio/nightfall-national-sweetheart.mp3', 0.92),
