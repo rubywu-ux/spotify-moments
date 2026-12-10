@@ -175,7 +175,7 @@ export default function App() {
         <div className="brand">
           <span className="brand-mark"><Icon name="sparkle" size={14} color="#000" /></span>
           <b>Moments</b>
-          <span className="brand-sub">Spotify concept · prototype v1.0</span>
+          <span className="brand-sub">Spotify concept · Ruby, Echo, Esther, Tara</span>
         </div>
         <div className="seg">
           {(['phone', 'both', 'car'] as const).map((k) => (
