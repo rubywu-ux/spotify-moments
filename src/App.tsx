@@ -79,11 +79,10 @@ function Intro({ onStart }: { onStart: () => void }) {
           <div className="intro-badge"><Icon name="sparkle" size={14} color="#000" /> New on Spotify</div>
           <h1>Moments</h1>
           <p className="intro-lede">A playlist that remembers where you were.</p>
-          <div className="intro-stamp">Dec 3 · 11:42 pm · raining · driving home</div>
           <ol className="intro-steps">
-            <li><b>Say it</b><span>One sentence about right now. Add a song or a photo if you like.</span></li>
-            <li><b>Hear it</b><span>The music answers. Tune it while it plays.</span></li>
-            <li><b>Keep it</b><span>Months later, the songs still remember the night.</span></li>
+            <li><b>Say it</b></li>
+            <li><b>Hear it</b></li>
+            <li><b>Keep it</b></li>
           </ol>
           <motion.button className="btn-green big intro-go" onClick={onStart} whileTap={{ scale: 0.97 }} whileHover={{ scale: 1.02 }}>
             <Icon name="play" size={18} color="#000" /> Start the prototype
