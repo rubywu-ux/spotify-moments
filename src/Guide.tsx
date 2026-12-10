@@ -130,6 +130,7 @@ export function useGuide(kind: 'phone' | 'car', root: RefObject<HTMLElement>) {
 type AnnoPos =
   | { kind: 'h'; side: 'r' | 'l'; y: number; lineX: number; lineW: number; maxW: number }
   | { kind: 'v'; x: number; lineY: number; lineH: number }
+  | { kind: 'u'; x: number; lineY: number; lineH: number }
   | { kind: 'scroll'; x: number; y: number }
   | { kind: 'fb'; x: number; y: number }
 
@@ -180,19 +181,25 @@ export function Annotation({ hint, root }: { hint: Hint; root: RefObject<HTMLEle
       // short leader runs out to the text, so nothing crosses screen content.
       // Side order: toward the target if it hugs an edge; otherwise the left
       // margin first. The text stays on the target's exact row.
+      const nearL = cx < surf.left + surf.width / 3
       const nearR = cx > surf.right - surf.width / 3
-      const order: ('l' | 'r')[] = nearR ? ['r', 'l'] : ['l', 'r']
+      // A left-leaning target never annotates on the far right — when its
+      // margin is blocked it goes above (top half) or below the device.
+      const order: ('l' | 'r')[] = nearR ? ['r', 'l'] : nearL ? ['l'] : ['l', 'r']
       let side: 'l' | 'r' | null = null
       for (const s of order) {
         if (spaceAt(cy, s) >= 170) { side = s; break }
       }
+      const x = Math.max(surf.left + 24, Math.min(surf.right - 24, cx))
       if (side === 'l') {
         setPos({ kind: 'h', side: 'l', y: cy, lineX: surf.left - 10 - LEAD, lineW: LEAD, maxW: Math.min(240, spaceAt(cy, 'l') - 16) })
       } else if (side === 'r') {
         setPos({ kind: 'h', side: 'r', y: cy, lineX: surf.right + 10, lineW: LEAD, maxW: Math.min(240, spaceAt(cy, 'r') - 16) })
+      } else if (cy < surf.top + surf.height / 2 && surf.top > 150) {
+        // Rise from the top of the frame, above the target's column.
+        setPos({ kind: 'u', x, lineY: surf.top - 40, lineH: 30 })
       } else {
         // Drop from the bottom of the frame, under the target's column.
-        const x = Math.max(surf.left + 24, Math.min(surf.right - 24, cx))
         const lineY = surf.bottom + 10
         setPos({ kind: 'v', x, lineY, lineH: Math.max(10, Math.min(20, window.innerHeight - 44 - lineY)) })
       }
@@ -221,7 +228,7 @@ export function Annotation({ hint, root }: { hint: Hint; root: RefObject<HTMLEle
           <span className="anno-text" style={{ maxWidth: pos.maxW }}>{hint.text}</span>
         </motion.div>
       ) : (
-        <motion.div key={hint.text} className="anno-v" style={{ left: pos.x, top: pos.lineY, height: pos.lineH }} {...fade}>
+        <motion.div key={hint.text} className={pos.kind === 'u' ? 'anno-u' : 'anno-v'} style={{ left: pos.x, top: pos.lineY, height: pos.lineH }} {...fade}>
           <span className="anno-line" />
           <span className="anno-dot" />
           <span className="anno-text">{hint.text}</span>

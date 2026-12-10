@@ -71,6 +71,10 @@ h1, h2, h3, p { margin: 0; }
 .anno-v .anno-line { position: absolute; top: 0; bottom: 0; left: -0.5px; border-left: 1.5px dashed rgba(255,255,255,0.38); }
 .anno-v .anno-dot { position: absolute; left: -3.5px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: #c9c9c9; }
 .anno-v .anno-text { position: absolute; top: calc(100% + 10px); left: 0; transform: translateX(-50%); max-width: 420px; width: max-content; text-align: center; }
+.anno-u { position: fixed; z-index: 3000; pointer-events: none; }
+.anno-u .anno-line { position: absolute; top: 0; bottom: 0; left: -0.5px; border-left: 1.5px dashed rgba(255,255,255,0.38); }
+.anno-u .anno-dot { position: absolute; left: -3.5px; bottom: -3px; width: 7px; height: 7px; border-radius: 50%; background: #c9c9c9; }
+.anno-u .anno-text { position: absolute; bottom: calc(100% + 8px); right: 8px; max-width: 360px; width: max-content; text-align: right; }
 .anno-text, .anno-fb { font-size: 12.5px; line-height: 1.5; color: #cfcfcf; }
 .anno-fb { transform: translateX(-50%); max-width: 320px; text-align: center; }
 /* Target is below the fold: a small bobbing chevron says "scroll down". */
