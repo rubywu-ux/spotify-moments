@@ -191,10 +191,11 @@ export function Annotation({ hint, root }: { hint: Hint; root: RefObject<HTMLEle
         if (spaceAt(cy, s) >= 170) { side = s; break }
       }
       const x = Math.max(surf.left + 24, Math.min(surf.right - 24, cx))
+      // Shorter lines, and always a breathing gap at the viewport edge.
       if (side === 'l') {
-        setPos({ kind: 'h', side: 'l', y: cy, lineX: surf.left - 10 - LEAD, lineW: LEAD, maxW: Math.min(240, spaceAt(cy, 'l') - 16) })
+        setPos({ kind: 'h', side: 'l', y: cy, lineX: surf.left - 10 - LEAD, lineW: LEAD, maxW: Math.min(210, spaceAt(cy, 'l') - 42) })
       } else if (side === 'r') {
-        setPos({ kind: 'h', side: 'r', y: cy, lineX: surf.right + 10, lineW: LEAD, maxW: Math.min(240, spaceAt(cy, 'r') - 16) })
+        setPos({ kind: 'h', side: 'r', y: cy, lineX: surf.right + 10, lineW: LEAD, maxW: Math.min(210, spaceAt(cy, 'r') - 42) })
       } else if (cy < surf.top + surf.height / 2 && surf.top > 150) {
         // Rise from the top of the frame, above the target's column. Center
         // the text in the free gap so it clears the other device and the
