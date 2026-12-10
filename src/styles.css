@@ -464,8 +464,9 @@ h1, h2, h3, p { margin: 0; }
 
 /* lock screen + finish */
 .lock { position: absolute; inset: 0; z-index: 88; display: flex; flex-direction: column; align-items: center; }
-.lock-wall { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.lock-dim { position: absolute; inset: 0; background: rgba(0,0,0,0.25); }
+/* Focus-mode look: the wallpaper dims and blurs so the notification pops. */
+.lock-wall { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(7px) brightness(0.62) saturate(0.85); transform: scale(1.07); }
+.lock-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); }
 .lock-clock { position: relative; margin-top: 64px; display: flex; flex-direction: column; align-items: center; }
 .lock-date { font-size: 20px; font-weight: 600; margin-top: 6px; text-shadow: 0 1px 8px rgba(0,0,0,0.3); }
 .lock-time { font-size: 96px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; font-family: 'SF Pro Rounded', var(--font); text-shadow: 0 2px 20px rgba(0,0,0,0.25); }
