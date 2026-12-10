@@ -1,6 +1,8 @@
 # Moments — a Spotify concept prototype
 
-**A playlist that remembers where you were.** An interactive, high-fidelity prototype for iPhone and CarPlay, built for DES 481 from the *Mid-Fidelity → (12/08)* sections of the Figma file (`prototype (12/08)` B01–B14 and `Moments in CarPlay (12/08)` C1–C10, P1–P2).
+**A playlist that remembers where you were.** An interactive, high-fidelity prototype for iPhone and CarPlay, built for DES 481 by **Ruby, Echo, Esther, Tara** from the *Mid-Fidelity → (12/08)* sections of the Figma file (`prototype (12/08)` B01–B14 and `Moments in CarPlay (12/08)` C1–C10, P1–P2).
+
+**Live demo:** [spotify-moments.vercel.app](https://spotify-moments.vercel.app)
 
 Both devices share one state: like a song in the car and it appears on the phone immediately.
 
@@ -19,7 +21,7 @@ npm run dev
 
 `npm run build` makes a static site in `dist/` you can deploy anywhere (Netlify/Vercel drag-and-drop works).
 
-> Tip: the first screen has toggles for **Guide** (coach marks that mirror the Figma "Tap: …" annotations) and **Car voice** (spoken feedback). Turn the Guide on for a first walkthrough — it points at what to tap next. Sound on!
+> Tip: the header has toggles for **Guide** and **Car voice** (spoken feedback). The Guide draws Figma-style annotations — a dot on the device frame, a short dashed leader, and the next suggested tap written in the black space beside the screen (never over the content). If the target is scrolled out of view, a small bobbing chevron says "scroll down". Sound on!
 
 ## The demo in 3 beats
 
@@ -44,7 +46,8 @@ npm run dev
 | What the AI voice says | Three places must match: the strings in `src/carplay/CarPlay.tsx`, the same strings in `src/audio/voiceLines.ts`, and the clips — regenerate those with `tools/voice/` (README inside has copy-paste setup; runs fully local, and `--blend`/`--speed` tone the voice) |
 | Screens & layout | `src/phone/` (one file per screen) and `src/carplay/CarPlay.tsx`; all styling is plain CSS in `src/styles.css` |
 | The suggested-moment signals | `SIGNAL_GROUPS` in `src/data.ts` + `src/phone/Suggest.tsx` |
-| Coach-mark text | `src/Guide.tsx` |
+| Guide annotations (text + placement) | `src/Guide.tsx` — `phoneHint`/`carHint` pick the next tap and its copy; `Annotation` places the dot-and-leader in the free margin (left first, flipping right or above/below when a side is blocked) |
+| The intro / lock screen look | `Intro` in `src/App.tsx` (time-capsule polaroids), `.lock-*` styles in `src/styles.css` (focus-mode blur) |
 
 After an edit, the browser hot-reloads automatically. Run `npx tsc -b` to check for type errors before sharing.
 
@@ -60,8 +63,8 @@ src/
   phone/             Home, Compose (Say it), Suggest, MomentPage (Hear it),
                      Liked (Keep it), NowPlaying, Library, AfterPark
   carplay/CarPlay.tsx C1–C10 + Maps
-  Guide.tsx          coach marks
-  App.tsx            presentation shell (Phone / Phone + CarPlay / CarPlay)
+  Guide.tsx          Figma-style guide annotations (leader lines + scroll cue)
+  App.tsx            presentation shell, intro page (Phone / Phone + CarPlay / CarPlay)
 public/
   audio/             the real music          audio/voice/  the AI voice clips
   img/               photos from the Figma file

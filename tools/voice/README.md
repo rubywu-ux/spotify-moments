@@ -2,8 +2,10 @@
 
 The CarPlay voice lines are pre-rendered MP3s in `public/audio/voice/`, generated
 locally with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) — no cloud, no API key.
-The app (`src/audio/engine.ts` → `speak()`) matches spoken text to a clip; anything
-without a clip falls back to the browser's built-in voice.
+The app (`src/audio/engine.ts` → `speak()`) matches spoken text to a clip. There is
+**no browser-TTS fallback** — a line without a clip stays silent, so the warm Kokoro
+voice is the only voice you'll ever hear. If you add a spoken line, add its clip
+(custom "read it to me" summaries fall back to the pre-rendered `summary-generic` clip).
 
 ## Regenerate on any computer
 
