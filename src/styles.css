@@ -73,6 +73,14 @@ h1, h2, h3, p { margin: 0; }
 .anno-v .anno-text { position: absolute; top: calc(100% + 10px); left: 0; transform: translateX(-50%); max-width: 420px; width: max-content; text-align: center; }
 .anno-text, .anno-fb { font-size: 12.5px; line-height: 1.5; color: #cfcfcf; }
 .anno-fb { transform: translateX(-50%); max-width: 320px; text-align: center; }
+/* Target is below the fold: a small bobbing chevron says "scroll down". */
+.anno-scroll { position: fixed; z-index: 3000; pointer-events: none; transform: translateX(-50%); text-align: center; }
+.anno-scroll .anno-chevron { display: block; margin: 0 auto 7px; width: 9px; height: 9px; border-right: 1.5px solid #c9c9c9; border-bottom: 1.5px solid #c9c9c9; animation: anno-bob 1.3s ease-in-out infinite; }
+.anno-scroll .anno-text { display: block; max-width: 420px; width: max-content; margin: 0 auto; }
+@keyframes anno-bob {
+  0%, 100% { transform: translateY(0) rotate(45deg); opacity: 0.45; }
+  50% { transform: translateY(5px) rotate(45deg); opacity: 1; }
+}
 
 .iphone { width: 426px; height: 898px; transform-origin: top left; border-radius: 68px; padding: 12px; background: linear-gradient(145deg, #3a3a3c, #1c1c1e 40%, #2c2c2e); box-shadow: 0 0 0 1px #4a4a4c inset, 0 40px 80px rgba(0, 0, 0, 0.6), 0 0 0 2px #0a0a0a; }
 .iphone-screen { position: relative; width: 402px; height: 874px; border-radius: 56px; overflow: hidden; background: #000; isolation: isolate; }

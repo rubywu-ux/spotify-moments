@@ -32,7 +32,7 @@ npm run dev
 ## What's real
 
 - **Music** — real royalty-free tracks (39 MP3s in `public/audio/`), matched to each playlist by measured tempo, loudness, brightness and vocal presence. *Darker / Lighter / Fewer words / More like the voice* swap in audibly different queues, and free-form descriptions ("something calm and jazzy, no words") match tracks the same way. Playback runs through Web Audio (per-track loudness trim, ducking under the voice, live analyser driving the visuals). The three name-dropped reference songs (Motion Sickness, Apocalypse, Kiss Of Life) are composed live by the generative engine from their sonic profiles — no copyrighted recordings ship with the repo.
-- **Voice** — the car's spoken lines are pre-rendered with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), a local neural TTS (clips in `public/audio/voice/`). Unscripted lines fall back to the browser's built-in voice.
+- **Voice** — the car's spoken lines are pre-rendered with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), a local neural TTS (clips in `public/audio/voice/`). Every reachable line has a clip — there is no browser-TTS fallback, so the voice never changes.
 - **Speech & mic** — real speech recognition and mic metering where the browser allows it, with a scripted fallback so the demo always works (e.g. over screen-share).
 
 ## Making edits
@@ -54,7 +54,7 @@ After an edit, the browser hot-reloads automatically. Run `npx tsc -b` to check 
 src/
   data.ts            content model (tracks, moments, queues, copy)
   state/store.ts     shared state for phone and car (zustand)
-  audio/engine.ts    playback, earcons, voice clips + TTS fallback
+  audio/engine.ts    playback, earcons, Kokoro voice clips
   audio/voiceLines.ts the scripted voice lines (must match the clips)
   audio/mic.ts       mic metering, speech recognition, scripted fallback
   phone/             Home, Compose (Say it), Suggest, MomentPage (Hear it),

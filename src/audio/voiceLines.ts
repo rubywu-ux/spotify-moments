@@ -20,4 +20,5 @@ export const VOICE_LINES: Record<string, string> = {
   'ready-generic': 'Alright — it’s ready whenever you are.',
   'arrived-generic': 'And… you’re here. Your moment is saved.',
   'summary-darker-plain': 'So — Rainy night drive. You’re driving home, moody, low, heavy, slower. It’ll run about thirty-eight minutes, right up until you arrive.',
+  'summary-generic': 'So — your moment. I shaped it around what you told me. It’ll run about thirty-eight minutes, right up until you arrive.',
 }

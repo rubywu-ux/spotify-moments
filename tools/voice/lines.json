@@ -23,6 +23,7 @@
     "reshape": "Okay — I’ll shape it around that.",
     "miss": "Hmm, I missed that — tell me what you want to hear.",
     "ready-generic": "Alright — it’s ready whenever you are.",
-    "arrived-generic": "And… you’re here. Your moment is saved."
+    "arrived-generic": "And… you’re here. Your moment is saved.",
+    "summary-generic": "So — your moment. I shaped it around what you told me. It’ll run about thirty-eight minutes, right up until you arrive."
   }
 }

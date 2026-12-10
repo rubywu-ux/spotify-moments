@@ -130,6 +130,7 @@ export function useGuide(kind: 'phone' | 'car', root: RefObject<HTMLElement>) {
 type AnnoPos =
   | { kind: 'h'; side: 'r' | 'l'; y: number; lineX: number; lineW: number; maxW: number }
   | { kind: 'v'; x: number; lineY: number; lineH: number }
+  | { kind: 'scroll'; x: number; y: number }
   | { kind: 'fb'; x: number; y: number }
 
 const LEAD = 24 // leader length outside the frame; the line never enters the screen
@@ -150,29 +151,45 @@ export function Annotation({ hint, root }: { hint: Hint; root: RefObject<HTMLEle
       }
       const r = el.getBoundingClientRect()
       const cx = r.left + r.width / 2
+      // Target is scrolled below the fold: show an animated "scroll down" cue
+      // under the device instead of pointing at something invisible.
+      if (r.top > surf.bottom - 12) {
+        const x = Math.max(surf.left + 24, Math.min(surf.right - 24, cx))
+        setPos({ kind: 'scroll', x, y: surf.bottom + 14 })
+        return
+      }
       const cy = Math.max(surf.top + 10, Math.min(surf.bottom - 10, r.top + r.height / 2))
       // The other device (phone or dash) blocks that side of the margin, but
-      // only where it actually sits at this row — e.g. the space to the
+      // only where it actually sits at that row — e.g. the space to the
       // bottom-right of the phone, below the shorter dash, stays usable.
-      let leftLimit = 0
-      let rightLimit = window.innerWidth
+      const others: DOMRect[] = []
       document.querySelectorAll<HTMLElement>('.iphone, .dash').forEach((d) => {
-        if (d.contains(root.current)) return
-        const o = d.getBoundingClientRect()
-        if (o.top - 28 > cy || cy > o.bottom + 28) return
-        if (o.right <= surf.left + 1) leftLimit = Math.max(leftLimit, o.right)
-        if (o.left >= surf.right - 1) rightLimit = Math.min(rightLimit, o.left)
+        if (!d.contains(root.current)) others.push(d.getBoundingClientRect())
       })
-      const leftSpace = surf.left - leftLimit - 28
-      const rightSpace = rightLimit - surf.right - 28
+      const spaceAt = (y: number, side: 'l' | 'r') => {
+        let limL = 0
+        let limR = window.innerWidth
+        for (const o of others) {
+          if (o.top - 22 > y || y > o.bottom + 22) continue
+          if (o.right <= surf.left + 1) limL = Math.max(limL, o.right)
+          if (o.left >= surf.right - 1) limR = Math.min(limR, o.left)
+        }
+        return side === 'l' ? surf.left - limL - 28 : limR - surf.right - 28
+      }
       // Pointer sits on the device frame beside (or under) the target; only a
       // short leader runs out to the text, so nothing crosses screen content.
-      const nearL = cx < surf.left + surf.width * 0.4
-      const nearR = cx > surf.right - surf.width * 0.4
-      if (nearL && leftSpace >= 170) {
-        setPos({ kind: 'h', side: 'l', y: cy, lineX: surf.left - 10 - LEAD, lineW: LEAD, maxW: Math.min(240, leftSpace - 16) })
-      } else if (nearR && rightSpace >= 170) {
-        setPos({ kind: 'h', side: 'r', y: cy, lineX: surf.right + 10, lineW: LEAD, maxW: Math.min(240, rightSpace - 16) })
+      // Side order: toward the target if it hugs an edge; otherwise the left
+      // margin first. The text stays on the target's exact row.
+      const nearR = cx > surf.right - surf.width / 3
+      const order: ('l' | 'r')[] = nearR ? ['r', 'l'] : ['l', 'r']
+      let side: 'l' | 'r' | null = null
+      for (const s of order) {
+        if (spaceAt(cy, s) >= 170) { side = s; break }
+      }
+      if (side === 'l') {
+        setPos({ kind: 'h', side: 'l', y: cy, lineX: surf.left - 10 - LEAD, lineW: LEAD, maxW: Math.min(240, spaceAt(cy, 'l') - 16) })
+      } else if (side === 'r') {
+        setPos({ kind: 'h', side: 'r', y: cy, lineX: surf.right + 10, lineW: LEAD, maxW: Math.min(240, spaceAt(cy, 'r') - 16) })
       } else {
         // Drop from the bottom of the frame, under the target's column.
         const x = Math.max(surf.left + 24, Math.min(surf.right - 24, cx))
@@ -191,6 +208,11 @@ export function Annotation({ hint, root }: { hint: Hint; root: RefObject<HTMLEle
       {pos.kind === 'fb' ? (
         <motion.div key={hint.text} className="anno-fb" style={{ left: pos.x, top: pos.y }} {...fade}>
           {hint.text}
+        </motion.div>
+      ) : pos.kind === 'scroll' ? (
+        <motion.div key={hint.text} className="anno-scroll" style={{ left: pos.x, top: pos.y }} {...fade}>
+          <span className="anno-chevron" />
+          <span className="anno-text">{hint.text}</span>
         </motion.div>
       ) : pos.kind === 'h' ? (
         <motion.div key={hint.text} className={'anno-h anno-h-' + pos.side} style={{ left: pos.lineX, top: pos.y, width: pos.lineW }} {...fade}>

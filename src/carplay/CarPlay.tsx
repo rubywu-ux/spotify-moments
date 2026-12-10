@@ -5,7 +5,7 @@ import { TRACKS, VOICE_SENTENCE, MADE_FOR_YOU, fmt, longerTitle, queueFromDescri
 import { Art, EqBars, Press, ToastHost, Understood, useFrame, usePosition, useStoryClock, artBg, spring } from '../ui/common'
 import { Icon } from '../ui/Icon'
 import { MicMeter, listen, hasSpeech, typeOut } from '../audio/mic'
-import { engine, speak, stopSpeaking } from '../audio/engine'
+import { engine, hasClip, speak, stopSpeaking } from '../audio/engine'
 
 const carSpeak = (t: string, cb?: () => void) => {
   if (useStore.getState().carVoice) speak(t, cb)
@@ -542,7 +542,9 @@ function SayLive({ summary }: { summary: string }) {
     const s = t.toLowerCase()
     const done = () => window.setTimeout(() => setLive(null), 1600)
     if (/read|summar|tell me|what.*(is|’s|'s) (this|it)/.test(s)) {
-      carSpeak(summary)
+      // Custom moments compose a summary we have no clip for — use the
+      // generic Kokoro line rather than ever switching voices.
+      carSpeak(hasClip(summary) ? summary : 'So — your moment. I shaped it around what you told me. It’ll run about thirty-eight minutes, right up until you arrive.')
       done()
       return
     }

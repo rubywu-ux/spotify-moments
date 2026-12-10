@@ -644,66 +644,47 @@ export class Engine {
 export const engine = new Engine()
 
 // ---------- Voice feedback (CarPlay) ----------
-// Scripted lines play as pre-rendered Kokoro clips (public/audio/voice/, see
-// tools/voice/); anything unscripted falls back to the browser's speech synthesis.
+// Every spoken line is a pre-rendered Kokoro clip (public/audio/voice/, see
+// tools/voice/). There is deliberately NO speech-synthesis fallback: the voice
+// must never switch to a browser default. An unscripted line stays silent, so
+// callers should pick a scripted variant with hasClip() first.
 const normText = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 const CLIP_BY_TEXT = new Map(Object.entries(VOICE_LINES).map(([id, line]) => [normText(line), `audio/voice/${id}.mp3`]))
 let voiceEl: HTMLAudioElement | null = null
 
+export function hasClip(text: string) {
+  return CLIP_BY_TEXT.has(normText(text))
+}
+
 export function speak(text: string, onEnd?: () => void) {
   stopSpeaking()
   const clip = CLIP_BY_TEXT.get(normText(text))
-  if (clip) {
-    const el = new Audio(clip)
-    voiceEl = el
-    engine.duck(true)
-    el.onended = () => {
-      if (voiceEl === el) {
-        engine.duck(false)
-        voiceEl = null
-      }
-      onEnd?.()
-    }
-    const fallback = () => {
-      if (voiceEl === el) voiceEl = null
-      speakSynth(text, onEnd)
-    }
-    el.onerror = fallback
-    el.play().catch(fallback)
+  if (!clip) {
+    onEnd?.()
     return
   }
-  speakSynth(text, onEnd)
+  const el = new Audio(clip)
+  voiceEl = el
+  engine.duck(true)
+  el.onended = () => {
+    if (voiceEl === el) {
+      engine.duck(false)
+      voiceEl = null
+    }
+    onEnd?.()
+  }
+  const bail = () => {
+    if (voiceEl === el) {
+      engine.duck(false)
+      voiceEl = null
+    }
+    onEnd?.()
+  }
+  el.onerror = bail
+  el.play().catch(bail)
 }
 
-function speakSynth(text: string, onEnd?: () => void) {
-  const synth = window.speechSynthesis
-  if (!synth) {
-    engine.duck(false)
-    onEnd?.()
-    return
-  }
-  synth.cancel()
-  const u = new SpeechSynthesisUtterance(text)
-  const en = synth.getVoices().filter((v) => v.lang.startsWith('en'))
-  // Warmest voices first; `find` order on the array won't honor preference, so rank explicitly.
-  const ranked = ['Ava', 'Samantha', 'Allison', 'Serena', 'Karen', 'Google US English']
-  const pref = ranked.map((n) => en.find((v) => v.name.includes(n))).find(Boolean) || en[0]
-  if (pref) u.voice = pref
-  u.rate = 0.94
-  u.pitch = 0.96
-  engine.duck(true)
-  u.onend = () => {
-    engine.duck(false)
-    onEnd?.()
-  }
-  u.onerror = () => {
-    engine.duck(false)
-    onEnd?.()
-  }
-  synth.speak(u)
-}
 export function stopSpeaking() {
-  window.speechSynthesis?.cancel()
   if (voiceEl) {
     voiceEl.onended = null
     voiceEl.onerror = null
