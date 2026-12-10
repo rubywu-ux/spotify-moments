@@ -132,7 +132,9 @@ type AnnoPos =
   | { kind: 'v'; x: number; lineY: number; lineH: number }
   | { kind: 'fb'; x: number; y: number }
 
-export function Annotation({ hint, root, prefer = 'r' }: { hint: Hint; root: RefObject<HTMLElement>; prefer?: 'r' | 'l' }) {
+const LEAD = 24 // leader length outside the frame; the line never enters the screen
+
+export function Annotation({ hint, root }: { hint: Hint; root: RefObject<HTMLElement> }) {
   const [pos, setPos] = useState<AnnoPos | null>(null)
   useEffect(() => {
     const tick = () => {
@@ -143,27 +145,45 @@ export function Annotation({ hint, root, prefer = 'r' }: { hint: Hint; root: Ref
       if (!surf) return setPos(null)
       const el = hint.target ? (root.current!.querySelector(`[data-hint="${hint.target}"]`) as HTMLElement | null) : null
       if (!el || el.offsetParent === null) {
-        setPos({ kind: 'fb', x: surf.left + surf.width / 2, y: surf.bottom + 18 })
+        setPos({ kind: 'fb', x: surf.left + surf.width / 2, y: surf.bottom + 34 })
         return
       }
       const r = el.getBoundingClientRect()
-      const space = prefer === 'r' ? window.innerWidth - surf.right - 28 : surf.left - 28
-      if (space >= 170) {
-        const y = Math.max(16, Math.min(window.innerHeight - 40, r.top + r.height / 2))
-        const maxW = Math.min(240, space - 16)
-        if (prefer === 'r') setPos({ kind: 'h', side: 'r', y, lineX: r.right + 5, lineW: Math.max(14, surf.right + 20 - (r.right + 5)), maxW })
-        else setPos({ kind: 'h', side: 'l', y, lineX: surf.left - 20, lineW: Math.max(14, r.left - 5 - (surf.left - 20)), maxW })
+      const cx = r.left + r.width / 2
+      const cy = Math.max(surf.top + 10, Math.min(surf.bottom - 10, r.top + r.height / 2))
+      // The other device (phone or dash) blocks that side of the margin, but
+      // only where it actually sits at this row — e.g. the space to the
+      // bottom-right of the phone, below the shorter dash, stays usable.
+      let leftLimit = 0
+      let rightLimit = window.innerWidth
+      document.querySelectorAll<HTMLElement>('.iphone, .dash').forEach((d) => {
+        if (d.contains(root.current)) return
+        const o = d.getBoundingClientRect()
+        if (o.top - 28 > cy || cy > o.bottom + 28) return
+        if (o.right <= surf.left + 1) leftLimit = Math.max(leftLimit, o.right)
+        if (o.left >= surf.right - 1) rightLimit = Math.min(rightLimit, o.left)
+      })
+      const leftSpace = surf.left - leftLimit - 28
+      const rightSpace = rightLimit - surf.right - 28
+      // Pointer sits on the device frame beside (or under) the target; only a
+      // short leader runs out to the text, so nothing crosses screen content.
+      const nearL = cx < surf.left + surf.width * 0.4
+      const nearR = cx > surf.right - surf.width * 0.4
+      if (nearL && leftSpace >= 170) {
+        setPos({ kind: 'h', side: 'l', y: cy, lineX: surf.left - 10 - LEAD, lineW: LEAD, maxW: Math.min(240, leftSpace - 16) })
+      } else if (nearR && rightSpace >= 170) {
+        setPos({ kind: 'h', side: 'r', y: cy, lineX: surf.right + 10, lineW: LEAD, maxW: Math.min(240, rightSpace - 16) })
       } else {
-        // No side room: drop a vertical leader below the device.
-        const x = Math.max(16, Math.min(window.innerWidth - 16, r.left + r.width / 2))
-        const end = Math.min(surf.bottom + 20, window.innerHeight - 46)
-        setPos({ kind: 'v', x, lineY: r.bottom + 5, lineH: Math.max(14, end - (r.bottom + 5)) })
+        // Drop from the bottom of the frame, under the target's column.
+        const x = Math.max(surf.left + 24, Math.min(surf.right - 24, cx))
+        const lineY = surf.bottom + 10
+        setPos({ kind: 'v', x, lineY, lineH: Math.max(10, Math.min(20, window.innerHeight - 44 - lineY)) })
       }
     }
     tick()
     const id = setInterval(tick, 200)
     return () => clearInterval(id)
-  }, [hint, root, prefer])
+  }, [hint, root])
   if (!pos || !hint.text) return null
   const fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.3 } }
   return createPortal(
