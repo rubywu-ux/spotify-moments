@@ -38,7 +38,7 @@ function PhoneDevice({ scale }: { scale: number }) {
           </div>
         </div>
       </div>
-      <Annotation hint={hint} root={ref} />
+      <Annotation hint={hint} root={ref} prefer="l" />
     </div>
   )
 }

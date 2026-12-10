@@ -70,7 +70,7 @@ function carHint(root: HTMLElement | null): Hint {
   switch (top.name) {
     case 'tab':
       if (s.drive.arrived) return { text: 'Moment saved. Your phone will remind you to add a cover.', step: 'After you park' }
-      if (!s.drive.momentId) return { target: 'car-start', step: 'In the car', text: 'Start a moment by voice, hands-free.' }
+      if (!s.drive.momentId) return { text: '', step: '' }
       return { target: 'car-maps', step: 'While it plays', text: 'Open Maps to finish the drive.' }
     case 'listen':
       if (!s.carDraft.transcript) return { text: 'Say the moment out loud, or wait for the example.', step: 'In the car' }
@@ -125,46 +125,66 @@ export function useGuide(kind: 'phone' | 'car', root: RefObject<HTMLElement>) {
   return guide ? hint : { text: '', step: '' }
 }
 
-// Figma-style annotation: a small pin dot and bare text floating next to the
-// element it talks about. No frame, no card — just a caption in the margin.
-export function Annotation({ hint, root }: { hint: Hint; root: RefObject<HTMLElement> }) {
-  const [pos, setPos] = useState<{ x: number; y: number; side: 'r' | 'l' | 'b' } | null>(null)
+// Figma-style annotation: a dot on the element, a dashed leader line out of
+// the device, and bare text sitting in the black space beside (or below) it.
+type AnnoPos =
+  | { kind: 'h'; side: 'r' | 'l'; y: number; lineX: number; lineW: number; maxW: number }
+  | { kind: 'v'; x: number; lineY: number; lineH: number }
+  | { kind: 'fb'; x: number; y: number }
+
+export function Annotation({ hint, root, prefer = 'r' }: { hint: Hint; root: RefObject<HTMLElement>; prefer?: 'r' | 'l' }) {
+  const [pos, setPos] = useState<AnnoPos | null>(null)
   useEffect(() => {
     const tick = () => {
       if (!hint.text) return setPos(null)
-      const el = hint.target ? (root.current?.querySelector(`[data-hint="${hint.target}"]`) as HTMLElement | null) : null
+      // The intro overlay covers the stage; annotations would float above it.
+      if (document.querySelector('.intro')) return setPos(null)
+      const surf = root.current?.getBoundingClientRect()
+      if (!surf) return setPos(null)
+      const el = hint.target ? (root.current!.querySelector(`[data-hint="${hint.target}"]`) as HTMLElement | null) : null
       if (!el || el.offsetParent === null) {
-        const r = root.current?.getBoundingClientRect()
-        setPos(r ? { x: r.left + r.width / 2, y: r.bottom + 14, side: 'b' } : null)
+        setPos({ kind: 'fb', x: surf.left + surf.width / 2, y: surf.bottom + 18 })
         return
       }
       const r = el.getBoundingClientRect()
-      const side: 'r' | 'l' = r.right + 260 < window.innerWidth ? 'r' : 'l'
-      setPos({
-        x: side === 'r' ? r.right + 14 : r.left - 14,
-        y: Math.max(14, Math.min(window.innerHeight - 90, r.top + r.height / 2)),
-        side,
-      })
+      const space = prefer === 'r' ? window.innerWidth - surf.right - 28 : surf.left - 28
+      if (space >= 170) {
+        const y = Math.max(16, Math.min(window.innerHeight - 40, r.top + r.height / 2))
+        const maxW = Math.min(240, space - 16)
+        if (prefer === 'r') setPos({ kind: 'h', side: 'r', y, lineX: r.right + 5, lineW: Math.max(14, surf.right + 20 - (r.right + 5)), maxW })
+        else setPos({ kind: 'h', side: 'l', y, lineX: surf.left - 20, lineW: Math.max(14, r.left - 5 - (surf.left - 20)), maxW })
+      } else {
+        // No side room: drop a vertical leader below the device.
+        const x = Math.max(16, Math.min(window.innerWidth - 16, r.left + r.width / 2))
+        const end = Math.min(surf.bottom + 20, window.innerHeight - 46)
+        setPos({ kind: 'v', x, lineY: r.bottom + 5, lineH: Math.max(14, end - (r.bottom + 5)) })
+      }
     }
     tick()
     const id = setInterval(tick, 200)
     return () => clearInterval(id)
-  }, [hint, root])
+  }, [hint, root, prefer])
   if (!pos || !hint.text) return null
+  const fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.3 } }
   return createPortal(
     <AnimatePresence mode="wait">
-      <motion.div
-        key={hint.text}
-        className={'anno anno-' + pos.side}
-        style={{ left: pos.x, top: pos.y }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.3 }}
-      >
-        <span className="anno-dot" />
-        <span className="anno-text">{hint.text}</span>
-      </motion.div>
+      {pos.kind === 'fb' ? (
+        <motion.div key={hint.text} className="anno-fb" style={{ left: pos.x, top: pos.y }} {...fade}>
+          {hint.text}
+        </motion.div>
+      ) : pos.kind === 'h' ? (
+        <motion.div key={hint.text} className={'anno-h anno-h-' + pos.side} style={{ left: pos.lineX, top: pos.y, width: pos.lineW }} {...fade}>
+          <span className="anno-line" />
+          <span className="anno-dot" />
+          <span className="anno-text" style={{ maxWidth: pos.maxW }}>{hint.text}</span>
+        </motion.div>
+      ) : (
+        <motion.div key={hint.text} className="anno-v" style={{ left: pos.x, top: pos.lineY, height: pos.lineH }} {...fade}>
+          <span className="anno-line" />
+          <span className="anno-dot" />
+          <span className="anno-text">{hint.text}</span>
+        </motion.div>
+      )}
     </AnimatePresence>,
     document.body,
   )
