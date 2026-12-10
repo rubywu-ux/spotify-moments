@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useStore } from './state/store'
 import { Phone } from './phone/Phone'
 import { CarPlay } from './carplay/CarPlay'
-import { useGuide, HintPill } from './Guide'
+import { useGuide, Annotation } from './Guide'
 import { Icon } from './ui/Icon'
 import { engine, stopSpeaking } from './audio/engine'
 
@@ -38,7 +38,7 @@ function PhoneDevice({ scale }: { scale: number }) {
           </div>
         </div>
       </div>
-      <HintPill hint={hint} width={Math.max(300, PHONE_W * scale)} />
+      <Annotation hint={hint} root={ref} />
     </div>
   )
 }
@@ -56,7 +56,7 @@ function CarDevice({ scale }: { scale: number }) {
           </div>
         </div>
       </div>
-      <HintPill hint={hint} width={Math.max(300, CAR_W * scale)} />
+      <Annotation hint={hint} root={ref} />
     </div>
   )
 }

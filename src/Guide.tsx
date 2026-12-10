@@ -1,6 +1,7 @@
 // Coach marks: figures out the next suggested tap for each device (mirrors the
 // "Tap: …" annotations in the Figma prototype) and pulses that element.
 import { useEffect, useState, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useStore, currentTrack } from './state/store'
 import { TRACKS } from './data'
@@ -22,8 +23,8 @@ function phoneHint(root: HTMLElement | null): Hint {
     return m?.photo ? { target: 'finish-done', step: 'Keep it', text: 'The cover joins your words. Tap Done.' } : { target: 'take-photo', step: 'Keep it', text: 'Add a cover photo for the drive.' }
   }
   if (s.phoneSheet?.kind === 'create') return { target: 'moment-option', step: 'Say it', text: 'Tap Moment. It’s a playlist that remembers where you were.' }
-  if (s.phoneSheet?.kind === 'memory') return { target: 'replay', step: 'Keep it', text: 'The meaning that stays: words, photo, when and where. Tap Replay the moment, or Done.' }
-  if (s.phoneSheet?.kind === 'nowplaying') return { text: 'Swipe down to close. Tap “Why this song” to open the moment.', step: 'Hear it' }
+  if (s.phoneSheet?.kind === 'memory') return { target: 'replay', step: 'Keep it', text: 'Words, photo, when and where. Tap Replay.' }
+  if (s.phoneSheet?.kind === 'nowplaying') return { text: 'Swipe down to close · tap “Why this song”.', step: 'Hear it' }
   if (s.phoneCompose) {
     const d = s.draft
     if (root?.querySelector('.camera')) {
@@ -34,13 +35,13 @@ function phoneHint(root: HTMLElement | null): Hint {
     }
     if (has(root, 'sugg-motion')) return { target: 'sugg-motion', step: 'Say it', text: 'Suggestions come from your Liked Songs. Tap Motion Sickness.' }
     if (!d.text.trim()) {
-      if (has(root, 'use-suggestion')) return { target: 'use-suggestion', step: 'Say it', text: 'Spotify drafted it from 4 signals. Tap “Based on…” to adjust them, or use it as is.' }
+      if (has(root, 'use-suggestion')) return { target: 'use-suggestion', step: 'Say it', text: 'Drafted from your phone’s signals — use it as is.' }
       if (root?.querySelector('.suggest.open')) return { text: 'Reading time, weather, CarPlay, Health and Oura…', step: 'Say it' }
-      return { target: 'suggested', step: 'Say it', text: 'Tap the suggestion to let Spotify read the moment, start from an idea, type, or hold the mic.' }
+      return { target: 'suggested', step: 'Say it', text: 'Tap the suggestion — or type, or hold the mic.' }
     }
     if (/I want (it|something)\s*$/i.test(d.text)) return { text: 'Finish the sentence. Pick a feeling or type your own.', step: 'Say it' }
     if (root?.querySelector('.talkbar.on')) return { text: 'Listening… tap the mic again to stop.', step: 'Say it' }
-    if (!d.song) return { target: 'like-song', step: 'Say it', text: 'Underlines show what Spotify understood. Tap Like a song (or Play this moment).' }
+    if (!d.song) return { target: 'like-song', step: 'Say it', text: 'Underlines = what Spotify understood. Tap Like a song.' }
     if (!d.photo) return { target: 'add-photo', step: 'Say it', text: 'The song is now part of the sentence. Tap Add a photo (or play).' }
     return { target: 'play-moment', step: 'Say it', text: 'Words, photo, song and context, all in one place. Tap Play this moment.' }
   }
@@ -48,18 +49,18 @@ function phoneHint(root: HTMLElement | null): Hint {
   if (toast?.action?.kind === 'view-liked') return { target: 'toast-view', step: 'Keep it', text: 'A like keeps the moment. Tap View.' }
   if (top.name === 'liked') {
     if (has(root, 'memory-mark')) return { target: 'memory-mark', step: 'Keep it', text: 'Tap the green ✦ to see how this song got here.' }
-    return { text: 'Every liked song keeps where it came from. Tap any ✦ or friend badge.', step: 'Keep it' }
+    return { text: 'Each song keeps where it came from — tap any ✦.', step: 'Keep it' }
   }
   if (top.name === 'moment') {
     const m = s.moments[top.id]
     if (!m) return { text: '', step: '' }
     if (has(root, 'darker')) return { target: 'darker', step: 'Hear it', text: 'Tuning happens while it plays. Tap Darker tonight.' }
-    if (m.tune === 'last' && has(root, 'moody')) return { target: 'moody', step: 'Hear it', text: 'The music is the confirmation. Tap the underlined “moody” to tune it.' }
+    if (m.tune === 'last' && has(root, 'moody')) return { target: 'moody', step: 'Hear it', text: 'Tap the underlined “moody” to tune it.' }
     const first = m.queue[0]?.id
     if (first && !s.liked.some((l) => l.trackId === first) && has(root, 'like-first')) return { target: 'like-first', step: 'Keep it', text: `The queue refreshed. Tap ⊕ on ${TRACKS[first].title} to like it.` }
-    return { text: 'Like any song to keep it with this moment, or tap Not quite? to steer.', step: 'Hear it' }
+    return { text: 'Like a song to keep it — or steer with Not quite?', step: 'Hear it' }
   }
-  if (top.name === 'home') return { target: 'create', step: 'Before you start', text: 'Spotify guessed a moment from the time and weather. Tap Create (+), or ▶ on Right now.' }
+  if (top.name === 'home') return { target: 'create', step: 'Before you start', text: 'Tap Create (+) — or ▶ on Right now.' }
   return { text: '', step: '' }
 }
 
@@ -78,7 +79,7 @@ function carHint(root: HTMLElement | null): Hint {
       if (has(root, 'car-use')) return { target: 'car-use', step: 'In the car', text: 'Choose what to match, then tap Use it.' }
       return { text: 'Hum a few seconds. Tap Stop early to see the road-noise case.', step: 'In the car' }
     case 'ready':
-      return { target: 'car-play', step: 'In the car', text: 'Everything Spotify understood, in one glance. Tap Play.' }
+      return { target: 'car-say-mic', step: 'In the car', text: 'Tap the mic and say what you want to hear — or tap “read it to me”.' }
     case 'playing': {
       const tr = currentTrack(s.player)
       const liked = tr && s.liked.some((l) => l.trackId === tr.id)
@@ -124,17 +125,47 @@ export function useGuide(kind: 'phone' | 'car', root: RefObject<HTMLElement>) {
   return guide ? hint : { text: '', step: '' }
 }
 
-export function HintPill({ hint, width }: { hint: Hint; width: number }) {
-  return (
-    <div className="hint-wrap" style={{ width }}>
-      <AnimatePresence mode="wait">
-        {hint.text && (
-          <motion.div key={hint.text} className="hint-pill" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.25 }}>
-            {hint.step && <span className="hint-step">{hint.step}</span>}
-            <span>{hint.text}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+// Figma-style annotation: a small pin dot and bare text floating next to the
+// element it talks about. No frame, no card — just a caption in the margin.
+export function Annotation({ hint, root }: { hint: Hint; root: RefObject<HTMLElement> }) {
+  const [pos, setPos] = useState<{ x: number; y: number; side: 'r' | 'l' | 'b' } | null>(null)
+  useEffect(() => {
+    const tick = () => {
+      if (!hint.text) return setPos(null)
+      const el = hint.target ? (root.current?.querySelector(`[data-hint="${hint.target}"]`) as HTMLElement | null) : null
+      if (!el || el.offsetParent === null) {
+        const r = root.current?.getBoundingClientRect()
+        setPos(r ? { x: r.left + r.width / 2, y: r.bottom + 14, side: 'b' } : null)
+        return
+      }
+      const r = el.getBoundingClientRect()
+      const side: 'r' | 'l' = r.right + 260 < window.innerWidth ? 'r' : 'l'
+      setPos({
+        x: side === 'r' ? r.right + 14 : r.left - 14,
+        y: Math.max(14, Math.min(window.innerHeight - 90, r.top + r.height / 2)),
+        side,
+      })
+    }
+    tick()
+    const id = setInterval(tick, 200)
+    return () => clearInterval(id)
+  }, [hint, root])
+  if (!pos || !hint.text) return null
+  return createPortal(
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={hint.text}
+        className={'anno anno-' + pos.side}
+        style={{ left: pos.x, top: pos.y }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        <span className="anno-dot" />
+        <span className="anno-text">{hint.text}</span>
+      </motion.div>
+    </AnimatePresence>,
+    document.body,
   )
 }
