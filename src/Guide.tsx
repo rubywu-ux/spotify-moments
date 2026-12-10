@@ -130,7 +130,7 @@ export function useGuide(kind: 'phone' | 'car', root: RefObject<HTMLElement>) {
 type AnnoPos =
   | { kind: 'h'; side: 'r' | 'l'; y: number; lineX: number; lineW: number; maxW: number }
   | { kind: 'v'; x: number; lineY: number; lineH: number }
-  | { kind: 'u'; x: number; lineY: number; lineH: number }
+  | { kind: 'u'; x: number; lineY: number; lineH: number; tx: number; maxW: number }
   | { kind: 'scroll'; x: number; y: number }
   | { kind: 'fb'; x: number; y: number }
 
@@ -196,8 +196,16 @@ export function Annotation({ hint, root }: { hint: Hint; root: RefObject<HTMLEle
       } else if (side === 'r') {
         setPos({ kind: 'h', side: 'r', y: cy, lineX: surf.right + 10, lineW: LEAD, maxW: Math.min(240, spaceAt(cy, 'r') - 16) })
       } else if (cy < surf.top + surf.height / 2 && surf.top > 150) {
-        // Rise from the top of the frame, above the target's column.
-        setPos({ kind: 'u', x, lineY: surf.top - 40, lineH: 30 })
+        // Rise from the top of the frame, above the target's column. Center
+        // the text in the free gap so it clears the other device and the
+        // device label instead of overlaying either.
+        let lo = 16
+        for (const o of others) if (o.right <= surf.left + 1 && o.top < surf.top) lo = Math.max(lo, o.right + 14)
+        const label = root.current!.closest('.device-col')?.querySelector('.device-label')?.getBoundingClientRect()
+        const hi = label ? label.left - 14 : surf.right
+        const maxW = Math.max(150, Math.min(340, hi - lo))
+        const tx = Math.max(lo + maxW / 2, Math.min(hi - maxW / 2, x))
+        setPos({ kind: 'u', x, lineY: surf.top - 54, lineH: 44, tx, maxW })
       } else {
         // Drop from the bottom of the frame, under the target's column.
         const lineY = surf.bottom + 10
@@ -231,7 +239,9 @@ export function Annotation({ hint, root }: { hint: Hint; root: RefObject<HTMLEle
         <motion.div key={hint.text} className={pos.kind === 'u' ? 'anno-u' : 'anno-v'} style={{ left: pos.x, top: pos.lineY, height: pos.lineH }} {...fade}>
           <span className="anno-line" />
           <span className="anno-dot" />
-          <span className="anno-text">{hint.text}</span>
+          <span className="anno-text" style={pos.kind === 'u' ? { left: pos.tx - pos.x, maxWidth: pos.maxW } : undefined}>
+            {hint.text}
+          </span>
         </motion.div>
       )}
     </AnimatePresence>,
