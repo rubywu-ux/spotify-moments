@@ -35,9 +35,7 @@ function phoneHint(root: HTMLElement | null): Hint {
     }
     if (has(root, 'sugg-motion')) return { target: 'sugg-motion', step: 'Say it', text: 'Suggestions come from your Liked Songs. Tap Motion Sickness.' }
     if (!d.text.trim()) {
-      if (has(root, 'use-suggestion')) return { target: 'use-suggestion', step: 'Say it', text: 'Drafted from your phone’s signals — use it as is.' }
-      if (root?.querySelector('.suggest.open')) return { text: 'Reading time, weather, CarPlay, Health and Oura…', step: 'Say it' }
-      return { target: 'suggested', step: 'Say it', text: 'Tap the suggestion — or type, or hold the mic.' }
+      return { text: 'Start from an idea below — or type, or hold the mic.', step: 'Say it' }
     }
     if (/I want (it|something)\s*$/i.test(d.text)) return { text: 'Finish the sentence. Pick a feeling or type your own.', step: 'Say it' }
     if (root?.querySelector('.talkbar.on')) return { text: 'Listening… tap the mic again to stop.', step: 'Say it' }

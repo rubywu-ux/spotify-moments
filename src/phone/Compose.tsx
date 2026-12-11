@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useStore, understoodIn, fmtClock, storyNow } from '../state/store'
 import { LIKE_SUGGESTIONS, RAINY_SENTENCE, TRACKS } from '../data'
-import { SuggestedCard, IdeaStarters, FeelingPills } from './Suggest'
+import { IdeaStarters, FeelingPills } from './Suggest'
 import { Art, Press, RainGlass, Understood, sheetT, spring, useFrame } from '../ui/common'
 import { Icon } from '../ui/Icon'
 import { MicMeter, listen, hasSpeech, typeOut } from '../audio/mic'
@@ -137,7 +137,6 @@ export function Compose() {
         <AnimatePresence initial={false}>
           {!hasText && (
             <motion.div key="start" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0, transition: { duration: 0.2 } }}>
-              <SuggestedCard onUse={(t) => autoType(t)} />
               <IdeaStarters onPick={(t) => { autoType(t); setTimeout(() => taRef.current?.focus(), 60) }} />
             </motion.div>
           )}

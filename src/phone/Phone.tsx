@@ -92,7 +92,6 @@ function CreateSheet() {
   const rows = [
     { k: 'playlist', icon: 'note', t: 'Playlist', s: 'Build a playlist with songs or episodes' },
     { k: 'blend', icon: 'blend', t: 'Blend', s: 'Combine tastes in a playlist with friends' },
-    { k: 'prompted', icon: 'pencil', t: 'Prompted Playlist', s: 'Describe what you want to hear' },
     { k: 'moment', icon: 'sparkle', t: 'Moment', s: 'A playlist that remembers where you were', isNew: true },
   ]
   return (
