@@ -5,7 +5,7 @@ import { LIKE_SUGGESTIONS, RAINY_SENTENCE, TRACKS } from '../data'
 import { IdeaStarters, FeelingPills } from './Suggest'
 import { Art, Press, RainGlass, Understood, sheetT, spring, useFrame } from '../ui/common'
 import { Icon } from '../ui/Icon'
-import { MicMeter, listen, hasSpeech, typeOut } from '../audio/mic'
+import { typeOut } from '../audio/mic'
 import { engine } from '../audio/engine'
 
 const PHOTOS: { src: string; heard: string[] }[] = [
@@ -95,7 +95,14 @@ export function Compose() {
       </div>
 
       <div className="compose-body" onClick={() => !focused && !songMode && taRef.current?.focus()}>
-        <div className={'sentence' + (songMode ? ' song-mode' : '')} data-hint="textarea">
+        <div
+          className={'sentence' + (songMode ? ' song-mode' : '')}
+          data-hint="textarea"
+          onClick={() => {
+            // Demo affordance: tapping the empty box writes the moment for you.
+            if (!text.trim()) autoType(RAINY_SENTENCE)
+          }}
+        >
           <div className="sentence-mirror" aria-hidden>
             {text ? (
               songMode ? (
@@ -226,7 +233,7 @@ export function Compose() {
             </motion.div>
           ) : (
             <motion.div key="talk" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <TalkBar listening={listening} setListening={setListening} onText={(t) => setText(t)} onFocusType={() => taRef.current?.focus()} />
+              <TalkBar listening={listening} setListening={setListening} onText={(t) => setText(t)} onFocusType={() => { taRef.current?.focus(); if (!useStore.getState().draft.text.trim()) autoType(RAINY_SENTENCE) }} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -247,16 +254,12 @@ function CtxChip({ label, onX }: { label: string; onX: () => void }) {
 }
 
 function TalkBar({ listening, setListening, onText, onFocusType }: { listening: boolean; setListening: (b: boolean) => void; onText: (t: string) => void; onFocusType: () => void }) {
-  const mic = useRef<MicMeter>()
-  const rec = useRef<{ stop(): void }>()
   const downAt = useRef(0)
   const bars = useRef<HTMLDivElement>(null)
-  const got = useRef('')
-  const fallbackCancel = useRef<() => void>()
 
   useFrame(() => {
     if (!bars.current) return
-    const lvl = mic.current?.ok ? mic.current.level() : 0.25 + 0.25 * Math.sin(performance.now() / 120)
+    const lvl = 0.25 + 0.25 * Math.sin(performance.now() / 120)
     const kids = bars.current.children
     for (let i = 0; i < kids.length; i++) {
       const v = Math.max(0.12, Math.min(1, lvl * (0.6 + Math.sin(performance.now() / 90 + i * 0.9) * 0.4 + Math.random() * 0.3)))
@@ -264,42 +267,21 @@ function TalkBar({ listening, setListening, onText, onFocusType }: { listening: 
     }
   }, listening)
 
-  const start = async () => {
+  // Voice is simulated: no getUserMedia / SpeechRecognition, so the browser
+  // never asks for mic permission. The transcript is scripted.
+  const start = () => {
     if (listening) return
-    got.current = ''
     setListening(true)
     engine.earcon('listen')
     engine.duck(true)
-    mic.current = new MicMeter()
-    mic.current.start()
-    if (hasSpeech()) {
-      rec.current = listen({
-        onText: (t) => {
-          got.current = t
-          onText(t)
-        },
-        onEnd: () => {},
-      })
-    } else {
-      fallbackCancel.current = typeOut(RAINY_SENTENCE, (t) => {
-        got.current = t
-        onText(t)
-      }, 30)
-    }
+    typeOut(RAINY_SENTENCE, onText, 30)
   }
   const stop = () => {
     if (!listening) return
     setListening(false)
     engine.earcon('done')
     engine.duck(false)
-    rec.current?.stop()
-    mic.current?.stop()
-    if (!hasSpeech()) {
-      // let the scripted transcript finish
-    } else if (!got.current) {
-      // nothing recognised — fall back to the example so the flow continues
-      fallbackCancel.current = typeOut(RAINY_SENTENCE, onText, 60)
-    }
+    // the scripted transcript keeps typing to the end
   }
 
   return (
