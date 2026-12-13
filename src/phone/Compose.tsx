@@ -86,6 +86,16 @@ export function Compose() {
   const wantsFeeling = /I want (it|something)\s*$/i.test(text)
   const now = fmtClock(storyNow())
 
+  // Context chips + the "understood" hint wait until the entry is finished:
+  // no keystrokes (auto-typed or manual) for a beat.
+  const [settled, setSettled] = useState(false)
+  useEffect(() => {
+    setSettled(false)
+    if (!text.trim()) return
+    const id = setTimeout(() => setSettled(true), 700)
+    return () => clearTimeout(id)
+  }, [text])
+
   return (
     <motion.div className="modal compose" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%', transition: { duration: 0.28, ease: [0.4, 0, 1, 1] } }} transition={sheetT}>
       <div className="modal-top">
@@ -196,7 +206,7 @@ export function Compose() {
           </motion.div>
         )}
 
-        {!songMode && hasText && (
+        {!songMode && hasText && settled && !wantsFeeling && (
           <motion.div className="chip-row ctx" layout>
             <AnimatePresence>
               {(draft.extra ?? []).map((x) => (
@@ -208,7 +218,7 @@ export function Compose() {
             </AnimatePresence>
           </motion.div>
         )}
-        {!songMode && hasText && phrases.length > 0 && !draft.song && !draft.photo && (
+        {!songMode && hasText && settled && !wantsFeeling && phrases.length > 0 && !draft.song && !draft.photo && (
           <motion.p className="hint-line" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
             {draft.fromSignals ? 'Drafted from your phone. Edit anything. ' : ''}Underlined is what Spotify understood. Add a song or a photo if you want, or just play it.
           </motion.p>
